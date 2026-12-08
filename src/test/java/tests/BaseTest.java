@@ -40,7 +40,8 @@ public class BaseTest {
         test = extent.createTest(method.getName());
 
         ChromeOptions options = new ChromeOptions();
-        // Nếu đang chạy trên GitHub Actions thì bật chế độ chạy ngầm (headless)
+        options.addArguments("--incognito"); // Tắt popup lưu/cảnh báo mật khẩu của Chrome
+
         if ("true".equals(System.getenv("CI"))) {
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
@@ -49,7 +50,9 @@ public class BaseTest {
         }
 
         driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
+        if (!"true".equals(System.getenv("CI"))) {
+            driver.manage().window().maximize();
+        }
         driver.get("https://www.saucedemo.com/");
     }
 
