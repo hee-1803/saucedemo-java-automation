@@ -13,6 +13,8 @@ public class InventoryPage {
     private By addBackpackButton = By.id("add-to-cart-sauce-labs-backpack");
     private By cartBadge = By.className("shopping_cart_badge");
     private By cartLink = By.className("shopping_cart_link");
+    private By menuButton = By.id("react-burger-menu-btn");
+    private By logoutLink = By.id("logout_sidebar_link");
 
     public InventoryPage(WebDriver driver) {
         this.driver = driver;
@@ -29,5 +31,10 @@ public class InventoryPage {
 
     public void goToCart() {
         wait.until(ExpectedConditions.elementToBeClickable(cartLink)).click();
+    }
+    // Thêm hàm này vào cuối class InventoryPage:
+    public void logout() {
+        wait.until(ExpectedConditions.elementToBeClickable(menuButton)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(logoutLink)).click();
     }
 }

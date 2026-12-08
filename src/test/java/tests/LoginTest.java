@@ -47,4 +47,14 @@ public class LoginTest extends BaseTest {
 
         Assert.assertEquals(inventoryPage.getCartItemCount(), "1", "Số lượng trong giỏ hàng không đúng!");
     }
+    @Test
+    public void testLogoutSuccess() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "secret_sauce");
+
+        InventoryPage inventoryPage = new InventoryPage(driver);
+        inventoryPage.logout();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/", "Đăng xuất thất bại!");
+    }
 }
