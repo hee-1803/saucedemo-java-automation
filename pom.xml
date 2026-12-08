@@ -8,6 +8,13 @@
     <artifactId>SauceDemoAutomation</artifactId>
     <version>1.0-SNAPSHOT</version>
     <dependencies>
+        <!-- RestAssured để kiểm thử API -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>5.5.0</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Extent Report để xuất báo cáo HTML -->
         <dependency>
             <groupId>com.aventstack</groupId>
