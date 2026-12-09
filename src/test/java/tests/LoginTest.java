@@ -16,15 +16,15 @@ public class LoginTest extends BaseTest {
 
     @Test
     public void testLoginSuccess() {
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login("standard_user", "secret_sauce");
 
-        Assert.assertTrue(driver.getCurrentUrl().contains("inventory.html"), "Đăng nhập thất bại!");
+        Assert.assertTrue(getDriver().getCurrentUrl().contains("inventory.html"), "Đăng nhập thất bại!");
     }
 
     @Test(dataProvider = "invalidLoginData")
     public void testLoginInvalid(String username, String password, String expectedError) {
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login(username, password);
 
         String actualError = loginPage.getErrorMessage();
@@ -34,23 +34,23 @@ public class LoginTest extends BaseTest {
 
     @Test
     public void testAddProductToCart() {
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login("standard_user", "secret_sauce");
 
-        InventoryPage inventoryPage = new InventoryPage(driver);
+        InventoryPage inventoryPage = new InventoryPage(getDriver());
         inventoryPage.addBackpackToCart();
 
         Assert.assertEquals(inventoryPage.getCartItemCount(), "1", "Số lượng trong giỏ hàng không đúng!");
     }
     @Test
     public void testLogoutSuccess() {
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login("standard_user", "secret_sauce");
 
-        InventoryPage inventoryPage = new InventoryPage(driver);
+        InventoryPage inventoryPage = new InventoryPage(getDriver());
         inventoryPage.logout();
 
-        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/", "Đăng xuất thất bại!");
+        Assert.assertEquals(getDriver().getCurrentUrl(), "https://www.saucedemo.com/", "Đăng xuất thất bại!");
     }
 
 }

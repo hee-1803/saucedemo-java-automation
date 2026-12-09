@@ -12,20 +12,20 @@ public class CheckoutTest extends BaseTest {
     @Test
     public void testCompleteCheckoutFlow() {
         // 1. Đăng nhập
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login("standard_user", "secret_sauce");
 
         // 2. Thêm sản phẩm và vào giỏ hàng
-        InventoryPage inventoryPage = new InventoryPage(driver);
+        InventoryPage inventoryPage = new InventoryPage(getDriver());
         inventoryPage.addBackpackToCart();
         inventoryPage.goToCart();
 
         // 3. Bấm Checkout
-        CartPage cartPage = new CartPage(driver);
+        CartPage cartPage = new CartPage(getDriver());
         cartPage.clickCheckout();
 
         // 4. Điền thông tin và hoàn tất đơn hàng
-        CheckoutPage checkoutPage = new CheckoutPage(driver);
+        CheckoutPage checkoutPage = new CheckoutPage(getDriver());
         checkoutPage.fillInformation("Huy", "Ho", "700000");
         checkoutPage.clickFinish();
 

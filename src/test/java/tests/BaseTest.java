@@ -1,46 +1,48 @@
 package tests;
 
-// Thêm dòng import này ở đầu file:
-import org.openqa.selenium.chrome.ChromeOptions;
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
+import com.aventstack.extentreports.MediaEntityBuilder;
 import com.aventstack.extentreports.reporter.ExtentSparkReporter;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.testng.ITestResult;
-import org.testng.annotations.*;
-import utils.ConfigReader;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
+import org.testng.ITestResult;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.BeforeSuite;
+import utils.ConfigReader;
 
-import java.io.File;
-import java.io.IOException;
 import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 
 public class BaseTest {
-    protected WebDriver driver;
     protected static ExtentReports extent;
-    protected ExtentTest test;
+    private static ThreadLocal<WebDriver> driver = new ThreadLocal<>();
+    private static ThreadLocal<ExtentTest> test = new ThreadLocal<>();
+
+    public WebDriver getDriver() {
+        return driver.get();
+    }
+
+    public ExtentTest getTest() {
+        return test.get();
+    }
 
     @BeforeSuite
-    public void initReport() {
+    public void setupReport() {
         ExtentSparkReporter spark = new ExtentSparkReporter("reports/TestReport.html");
-        spark.config().setReportName("Báo cáo Automation Test - SauceDemo");
-        spark.config().setDocumentTitle("Kết quả Kiểm thử");
-
         extent = new ExtentReports();
         extent.attachReporter(spark);
     }
 
     @BeforeMethod
     public void setUp(Method method) {
-        test = extent.createTest(method.getName());
+        test.set(extent.createTest(method.getName()));
 
         String browser = ConfigReader.getProperty("browser");
         String url = ConfigReader.getProperty("url");
@@ -55,7 +57,7 @@ public class BaseTest {
                 options.addArguments("--disable-dev-shm-usage");
                 options.addArguments("--window-size=1920,1080");
             }
-            driver = new ChromeDriver(options);
+            driver.set(new ChromeDriver(options));
         } else if (browser.equalsIgnoreCase("edge")) {
             EdgeOptions options = new EdgeOptions();
             options.addArguments("--inprivate");
@@ -63,54 +65,40 @@ public class BaseTest {
                 options.addArguments("--headless=new");
                 options.addArguments("--window-size=1920,1080");
             }
-            driver = new EdgeDriver(options);
+            driver.set(new EdgeDriver(options));
         } else {
-            throw new RuntimeException("Trình duyệt không được hỗ trợ: " + browser);
+            throw new RuntimeException("Unsupported browser: " + browser);
         }
 
         if (!isCI) {
-            driver.manage().window().maximize();
+            getDriver().manage().window().maximize();
         }
-        driver.get(url);
+        getDriver().get(url);
     }
 
     @AfterMethod
     public void tearDown(ITestResult result) {
         if (result.getStatus() == ITestResult.FAILURE) {
-            String screenshotPath = takeScreenshot(result.getName());
-            test.fail(result.getThrowable());
-            if (screenshotPath != null) {
-                test.addScreenCaptureFromPath("../" + screenshotPath);
-            }
+            String base64Screenshot = ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.BASE64);
+            getTest().fail("Test Failed: " + result.getThrowable(),
+                    MediaEntityBuilder.createScreenCaptureFromBase64String(base64Screenshot).build());
         } else if (result.getStatus() == ITestResult.SUCCESS) {
-            test.pass("Test passed thành công!");
-        } else {
-            test.skip("Test bị bỏ qua.");
+            getTest().pass("Test Passed");
+        } else if (result.getStatus() == ITestResult.SKIP) {
+            getTest().skip("Test Skipped");
         }
 
-        if (driver != null) {
-            driver.quit();
+        if (getDriver() != null) {
+            getDriver().quit();
+            driver.remove();
         }
+        test.remove();
     }
 
     @AfterSuite
     public void flushReport() {
         if (extent != null) {
-            extent.flush(); // Xuất dữ liệu ra file HTML
-        }
-    }
-
-    private String takeScreenshot(String testName) {
-        try {
-            File srcFile = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
-            Path destDir = Paths.get("screenshots");
-            Files.createDirectories(destDir);
-            Path destFile = destDir.resolve(testName + ".png");
-            Files.copy(srcFile.toPath(), destFile, StandardCopyOption.REPLACE_EXISTING);
-            return "screenshots/" + testName + ".png";
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
+            extent.flush();
         }
     }
 }
