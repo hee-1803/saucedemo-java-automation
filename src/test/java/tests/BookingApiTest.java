@@ -56,17 +56,17 @@ public class BookingApiTest {
                 """;
 
         bookingId = given()
-                .contentType(ContentType.JSON)
-                .accept(ContentType.JSON)
+                .contentType("application/json")
+                .accept("application/json")
                 .body(bookingPayload)
                 .when()
-                .post("/booking") // Lưu ý: Restful-Booker trả về 200 cho POST /booking
+                .post("/booking")
                 .then()
                 .statusCode(200)
                 .body("bookingid", notNullValue())
                 .body("booking.firstname", equalTo("Huy"))
                 .body("booking.totalprice", equalTo(150))
-                .extract().path("bookingid"); // Trích xuất bookingid để sửa/xóa ở bước sau
+                .extract().path("bookingid");
     }
 
     @Test(dependsOnMethods = {"testCreateAuthToken", "testCreateBooking"})
@@ -86,12 +86,12 @@ public class BookingApiTest {
                 """;
 
         given()
-                .contentType(ContentType.JSON)
-                .accept(ContentType.JSON)
-                .header("Cookie", "token=" + token) // Truyền token vào Header để xác thực quyền sửa
+                .contentType("application/json")
+                .accept("application/json")
+                .header("Cookie", "token=" + token)
                 .body(updatedPayload)
                 .when()
-                .put("/booking/" + bookingId) // Truyền bookingId lấy từ bước tạo đơn
+                .put("/booking/" + bookingId)
                 .then()
                 .statusCode(200)
                 .body("totalprice", equalTo(250))
