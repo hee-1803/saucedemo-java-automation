@@ -11,6 +11,9 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.testng.ITestResult;
 import org.testng.annotations.*;
+import utils.ConfigReader;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 
 import java.io.File;
 import java.io.IOException;
@@ -39,21 +42,36 @@ public class BaseTest {
     public void setUp(Method method) {
         test = extent.createTest(method.getName());
 
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--incognito"); // Tắt popup lưu/cảnh báo mật khẩu của Chrome
+        String browser = ConfigReader.getProperty("browser");
+        String url = ConfigReader.getProperty("url");
+        boolean isCI = "true".equals(System.getenv("CI"));
 
-        if ("true".equals(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-            options.addArguments("--window-size=1920,1080");
+        if (browser.equalsIgnoreCase("chrome")) {
+            ChromeOptions options = new ChromeOptions();
+            options.addArguments("--incognito");
+            if (isCI) {
+                options.addArguments("--headless=new");
+                options.addArguments("--no-sandbox");
+                options.addArguments("--disable-dev-shm-usage");
+                options.addArguments("--window-size=1920,1080");
+            }
+            driver = new ChromeDriver(options);
+        } else if (browser.equalsIgnoreCase("edge")) {
+            EdgeOptions options = new EdgeOptions();
+            options.addArguments("--inprivate");
+            if (isCI) {
+                options.addArguments("--headless=new");
+                options.addArguments("--window-size=1920,1080");
+            }
+            driver = new EdgeDriver(options);
+        } else {
+            throw new RuntimeException("Trình duyệt không được hỗ trợ: " + browser);
         }
 
-        driver = new ChromeDriver(options);
-        if (!"true".equals(System.getenv("CI"))) {
+        if (!isCI) {
             driver.manage().window().maximize();
         }
-        driver.get("https://www.saucedemo.com/");
+        driver.get(url);
     }
 
     @AfterMethod
