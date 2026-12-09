@@ -5,18 +5,13 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import pages.InventoryPage;
 import pages.LoginPage;
+import utils.JsonDataReader;
 
 public class LoginTest extends BaseTest {
 
     @DataProvider(name = "invalidLoginData")
     public Object[][] getInvalidLoginData() {
-        return new Object[][] {
-                // { username, password, thông báo lỗi mong đợi }
-                { "standard_user", "mat_khau_sai", "Username and password do not match" },
-                { "locked_out_user", "secret_sauce", "Sorry, this user has been locked out." },
-                { "", "secret_sauce", "Username is required" },
-                { "standard_user", "", "Password is required" }
-        };
+        return JsonDataReader.getLoginData("src/test/resources/loginData.json");
     }
 
     @Test
@@ -57,4 +52,5 @@ public class LoginTest extends BaseTest {
 
         Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/", "Đăng xuất thất bại!");
     }
+
 }

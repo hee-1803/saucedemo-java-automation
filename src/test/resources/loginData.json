@@ -1,0 +1,22 @@
+[
+  {
+    "username": "standard_user",
+    "password": "mat_khau_sai",
+    "expectedError": "Username and password do not match"
+  },
+  {
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "expectedError": "Sorry, this user has been locked out."
+  },
+  {
+    "username": "",
+    "password": "secret_sauce",
+    "expectedError": "Username is required"
+  },
+  {
+    "username": "standard_user",
+    "password": "",
+    "expectedError": "Password is required"
+  }
+]
